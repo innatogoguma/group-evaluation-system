@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Member Evaluation System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #c0392b;
+            --accent-color: #f39c12;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --text-light: #ecf0f1;
+            --text-dark: #2c3e50;
+            --bg-light: #ffffff;
+            --bg-dark: #34495e;
+            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            --shadow-hover: 0 5px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            line-height: 1.6;
+            color: var(--text-dark);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            transition: opacity 0.5s ease-out;
+        }
+
+        .loading-content {
+            text-align: center;
+            color: var(--text-light);
+        }
+
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid var(--text-light);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-message {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .loading-submessage {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .welcome-card {
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+            animation: slideUp 0.6s ease;
+        }
+
+        .welcome-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .welcome-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-light);
+            border: none;
+            padding: 15px 40px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Evaluation Screen */
+        .evaluation-screen {
+            display: none;
+            min-height: 100vh;
+            padding: 20px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        .evaluation-header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: var(--text-light);
+        }
+
+        .member-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .evaluation-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .criteria-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .criteria-card {
+            background: var(--bg-light);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .criteria-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        .criteria-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .criteria-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+        }
+
+        .criteria-percentage {
+            background: var(--accent-color);
+            color: var(--text-light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .criteria-description {
+            color: #666;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .questions-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .question-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .question-item:hover {
+            background: #e9ecef;
+        }
+
+        .question-text {
+            flex: 1;
+            margin-right: 20px;
+        }
+
+        .answer-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .answer-btn {
+            padding: 8px 20px;
+            border: 2px solid #e0e0e0;
+            background: var(--bg-light);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .answer-btn.yes {
+            color: var(--success-color);
+        }
+
+        .answer-btn.no {
+            color: var(--danger-color);
+        }
+
+        .answer-btn.yes.selected {
+            background: var(--success-color);
+            color: white;
+            border-color: var(--success-color);
+        }
+
+        .answer-btn.no.selected {
+            background: var(--danger-color);
+            color: white;
+            border-color: var(--danger-color);
+        }
+
+        /* Results Section */
+        .results-section {
+            display: none;
+            background: var(--bg-light);
+            border-radius: 20px;
+            padding: 40px;
+            margin-top: 40px;
+            box-shadow: var(--shadow-hover);
+        }
+
+        .results-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .score-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .score-label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .total-score {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: var(--text-light);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .total-score-label {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .total-score-value {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+
+        .conclusion-section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+        }
+
+        .conclusion-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .conclusion-text {
+            line-height: 1.8;
+            color: #555;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .action-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .evaluate-another {
+            background: var(--primary-color);
+            color: var(--text-light);
+        }
+
+        .export-results {
+            background: var(--success-color);
+            color: var(--text-light);
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .welcome-card {
+                padding: 30px 20px;
+            }
+
+            .welcome-title {
+                font-size: 1.8rem;
+            }
+
+            .criteria-card {
+                padding: 20px;
+            }
+
+            .criteria-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .question-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .answer-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .total-score-value {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-message">Wait up...</div>
+            <div class="loading-submessage">We are not blinded by emotions</div>
+        </div>
+    </div>
+
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-card">
+            <h1 class="welcome-title">Group Member Evaluation</h1>
+            <p class="welcome-subtitle">
+                A structured evaluation system based on initiative, responsibility, and actual contribution - not just presence or payment.
+            </p>
+            <input type="text" class="name-input" id="memberNameInput" placeholder="Enter member's name..." maxlength="50">
+            <button class="start-btn" id="startEvaluation" disabled>Start Evaluation</button>
+        </div>
+    </div>
+
+    <!-- Evaluation Screen -->
+    <div class="evaluation-screen" id="evaluationScreen">
+        <div class="evaluation-header">
+            <h1 class="member-name" id="memberNameDisplay">Member Name</h1>
+            <p class="evaluation-subtitle">Objective evaluation based on clear criteria</p>
+        </div>
+
+        <div class="criteria-container" id="criteriaContainer">
+            <!-- Criteria will be dynamically generated -->
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <h2 class="results-title">Evaluation Results</h2>
+            
+            <div class="total-score">
+                <div class="total-score-label">Final Score</div>
+                <div class="total-score-value" id="totalScoreValue">0%</div>
+            </div>
+
+            <div class="score-grid" id="scoreGrid">
+                <!-- Score breakdown will be generated here -->
+            </div>
+
+            <div class="conclusion-section">
+                <h3 class="conclusion-title">Conclusion</h3>
+                <p class="conclusion-text" id="conclusionText">
+                    <!-- Conclusion will be generated based on score -->
+                </p>
+            </div>
+
+            <div class="action-buttons">
+                <button class="action-btn evaluate-another" id="evaluateAnotherBtn">Evaluate Another Member</button>
+                <button class="action-btn export-results" id="exportResultsBtn">Export Results</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Evaluation criteria data
+        const evaluationCriteria = [
+            {
+                id: 'pagkukusa',
+                title: 'Pagkukusa (Initiative)',
+                percentage: 15,
+                description: 'Did they act without being told repeatedly?',
+                questions: [
+                    'Did they start tasks without being reminded?',
+                    'Did they volunteer for responsibilities?',
+                    'Did they update group without being asked?',
+                    'Did they try to solve problems before asking you?'
+                ]
+            },
+            {
+                id: 'pagReachOut',
+                title: 'Pag-reach out (Communication)',
+                percentage: 10,
+                description: 'Not just chatting, but meaningful coordination.',
+                questions: [
+                    'Did they clarify things if confused?',
+                    'Did they inform group if they couldn\'t meet a deadline?',
+                    'Did they respond within a reasonable time?',
+                    'Did they contribute to discussions?'
+                ]
+            },
+            {
+                id: 'actualEffort',
+                title: 'Actual Effort (Not Just Presence)',
+                percentage: 15,
+                description: 'Effort in output, not just saying "I\'ll help."',
+                questions: [
+                    'Did they submit actual usable output?',
+                    'Did their work reduce workload of others?',
+                    'Did they improve their part after feedback?',
+                    'Did they go beyond bare minimum?'
+                ]
+            },
+            {
+                id: 'understanding',
+                title: 'Understanding of Concept',
+                percentage: 15,
+                description: 'Did they understand what project is about?',
+                questions: [
+                    'Did their output match project objective?',
+                    'Did they apply correct concepts?',
+                    'Did they avoid major misunderstandings?',
+                    'Could they explain their part if asked?'
+                ]
+            },
+            {
+                id: 'compliance',
+                title: 'Compliance (Following Instructions)',
+                percentage: 10,
+                description: 'Since you already gave clear guidelines.',
+                questions: [
+                    'Did they follow given format?',
+                    'Did they follow deadline?',
+                    'Did they read instructions properly?',
+                    'Did they avoid asking things already stated?'
+                ]
+            },
+            {
+                id: 'abilityToProvide',
+                title: 'Ability to Provide Output',
+                percentage: 10,
+                description: 'Not talent-based, but reliability-based.',
+                questions: [
+                    'Did they complete their assigned task?',
+                    'Was their part submitted on time?',
+                    'Was it functional/usable?',
+                    'Did they avoid giving excuses without solution?'
+                ]
+            },
+            {
+                id: 'willingnessToWork',
+                title: 'Willingness to Work (Work Attitude)',
+                percentage: 10,
+                description: 'This is where "pakialam" shows.',
+                questions: [
+                    'Did they show seriousness?',
+                    'Did they try even if they weren\'t creative?',
+                    'Did they accept corrections maturely?',
+                    'Did they avoid disappearing?'
+                ]
+            },
+            {
+                id: 'qualityOfWork',
+                title: 'Quality of Work',
+                percentage: 10,
+                description: 'Not about being artistic — about effort and thought.',
+                questions: [
+                    'Was work organized?',
+                    'Was it thoughtful?',
+                    'Was it free from obvious careless mistakes?',
+                    'Did it show time and thinking?'
+                ]
+            },
+            {
+                id: 'financialContribution',
+                title: 'Financial Contribution',
+                percentage: 5,
+                description: 'Payment alone doesn\'t build project.',
+                questions: [
+                    'Did they pay on time?',
+                    'Did they pay their full share?'
+                ]
+            }
+        ];
+
+        // Store evaluation answers
+        let evaluationAnswers = {};
+        let currentMemberName = '';
+
+        // DOM elements
+        const loadingScreen = document.getElementById('loadingScreen');
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const evaluationScreen = document.getElementById('evaluationScreen');
+        const memberNameInput = document.getElementById('memberNameInput');
+        const startEvaluation = document.getElementById('startEvaluation');
+        const memberNameDisplay = document.getElementById('memberNameDisplay');
+        const criteriaContainer = document.getElementById('criteriaContainer');
+        const resultsSection = document.getElementById('resultsSection');
+        const totalScoreValue = document.getElementById('totalScoreValue');
+        const scoreGrid = document.getElementById('scoreGrid');
+        const conclusionText = document.getElementById('conclusionText');
+        const evaluateAnotherBtn = document.getElementById('evaluateAnotherBtn');
+        const exportResultsBtn = document.getElementById('exportResultsBtn');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show loading screen for 2 seconds
+            setTimeout(() => {
+                loadingScreen.style.opacity = '0';
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                }, 500);
+            }, 2000);
+
+            // Event listeners
+            memberNameInput.addEventListener('input', handleNameInput);
+            startEvaluation.addEventListener('click', startEvaluationProcess);
+            evaluateAnotherBtn.addEventListener('click', resetEvaluation);
+            exportResultsBtn.addEventListener('click', exportResults);
+        });
+
+        function handleNameInput() {
+            const name = memberNameInput.value.trim();
+            startEvaluation.disabled = name.length === 0;
+        }
+
+        function startEvaluationProcess() {
+            currentMemberName = memberNameInput.value.trim();
+            memberNameDisplay.textContent = currentMemberName;
+            
+            // Initialize answers
+            evaluationAnswers = {};
+            evaluationCriteria.forEach(criteria => {
+                evaluationAnswers[criteria.id] = new Array(criteria.questions.length).fill(null);
+            });
+
+            // Generate criteria cards
+            generateCriteriaCards();
+
+            // Switch screens
+            welcomeScreen.style.display = 'none';
+            evaluationScreen.style.display = 'block';
+            resultsSection.style.display = 'none';
+        }
+
+        function generateCriteriaCards() {
+            criteriaContainer.innerHTML = '';
+
+            evaluationCriteria.forEach(criteria => {
+                const card = document.createElement('div');
+                card.className = 'criteria-card';
+                card.innerHTML = `
+                    <div class="criteria-header">
+                        <h3 class="criteria-title">${criteria.title}</h3>
+                        <span class="criteria-percentage">${criteria.percentage}%</span>
+                    </div>
+                    <p class="criteria-description">${criteria.description}</p>
+                    <div class="questions-grid" id="questions-${criteria.id}">
+                        ${criteria.questions.map((question, index) => `
+                            <div class="question-item">
+                                <span class="question-text">${question}</span>
+                                <div class="answer-buttons">
+                                    <button class="answer-btn yes" data-criteria="${criteria.id}" data-question="${index}" data-answer="yes">YES</button>
+                                    <button class="answer-btn no" data-criteria="${criteria.id}" data-question="${index}" data-answer="no">NO</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                criteriaContainer.appendChild(card);
+            });
+
+            // Add event listeners to answer buttons
+            document.querySelectorAll('.answer-btn').forEach(btn => {
+                btn.addEventListener('click', handleAnswerClick);
+            });
+        }
+
+        function handleAnswerClick(event) {
+            const button = event.target;
+            const criteriaId = button.dataset.criteria;
+            const questionIndex = parseInt(button.dataset.question);
+            const answer = button.dataset.answer;
+
+            // Remove selected class from sibling buttons
+            const siblingButtons = button.parentElement.querySelectorAll('.answer-btn');
+            siblingButtons.forEach(btn => btn.classList.remove('selected'));
+
+            // Add selected class to clicked button
+            button.classList.add('selected');
+
+            // Store answer
+            evaluationAnswers[criteriaId][questionIndex] = answer;
+
+            // Check if all questions are answered
+            if (isEvaluationComplete()) {
+                showResults();
+            }
+        }
+
+        function isEvaluationComplete() {
+            for (let criteriaId in evaluationAnswers) {
+                const answers = evaluationAnswers[criteriaId];
+                if (answers.some(answer => answer === null)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function calculateScores() {
+            const scores = {};
+            let totalScore = 0;
+
+            evaluationCriteria.forEach(criteria => {
+                const answers = evaluationAnswers[criteria.id];
+                const yesCount = answers.filter(answer => answer === 'yes').length;
+                const totalQuestions = answers.length;
+                const percentageScore = (yesCount / totalQuestions) * 100;
+                const weightedScore = (percentageScore / 100) * criteria.percentage;
+                
+                scores[criteria.id] = {
+                    percentage: percentageScore,
+                    weighted: weightedScore,
+                    yesCount: yesCount,
+                    totalQuestions: totalQuestions
+                };
+                
+                totalScore += weightedScore;
+            });
+
+            return { scores, totalScore };
+        }
+
+        function generateConclusion(score) {
+            if (score >= 90) {
+                return "Outstanding performance! This member demonstrates exceptional initiative, responsibility, and contribution. They consistently go above and beyond expectations and show true leadership qualities. Their work ethic and commitment significantly elevated the project's quality.";
+            } else if (score >= 80) {
+                return "Excellent performance! This member shows strong initiative and consistently delivers high-quality work. They are reliable, communicative, and contribute meaningfully to the project's success. A valuable team member who can be trusted with important responsibilities.";
+            } else if (score >= 70) {
+                return "Good performance! This member meets expectations and contributes positively to the team. They show adequate initiative and complete their assigned tasks satisfactorily. With some guidance, they can become an even stronger contributor.";
+            } else if (score >= 60) {
+                return "Satisfactory performance. This member completes basic requirements but shows room for improvement in initiative and proactivity. They would benefit from taking more ownership of their work and engaging more actively in team coordination.";
+            } else if (score >= 50) {
+                return "Needs improvement. This member struggles with initiative and often requires reminders and guidance. Their contribution is minimal and inconsistent. Significant development is needed in taking responsibility and showing genuine engagement with the project.";
+            } else {
+                return "Poor performance. This member shows little to no initiative, poor communication, and minimal contribution. They frequently miss deadlines and provide excuses rather than solutions. This level of participation is detrimental to team success and requires serious reconsideration of their role in future projects.";
+            }
+        }
+
+        function showResults() {
+            const { scores, totalScore } = calculateScores();
+            
+            // Display total score
+            totalScoreValue.textContent = `${totalScore.toFixed(1)}%`;
+            
+            // Generate score breakdown
+            scoreGrid.innerHTML = evaluationCriteria.map(criteria => {
+                const score = scores[criteria.id];
+                return `
+                    <div class="score-item">
+                        <div class="score-label">${criteria.title}</div>
+                        <div class="score-value">${score.weighted.toFixed(1)}%</div>
+                        <small>${score.yesCount}/${score.totalQuestions} YES</small>
+                    </div>
+                `;
+            }).join('');
+
+            // Generate conclusion
+            conclusionText.textContent = generateConclusion(totalScore);
+
+            // Show results section
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function resetEvaluation() {
+            // Reset form
+            memberNameInput.value = '';
+            startEvaluation.disabled = true;
+            
+            // Reset answers
+            evaluationAnswers = {};
+            
+            // Switch back to welcome screen
+            evaluationScreen.style.display = 'none';
+            welcomeScreen.style.display = 'flex';
+            resultsSection.style.display = 'none';
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function exportResults() {
+            const { scores, totalScore } = calculateScores();
+            
+            let exportText = `GROUP MEMBER EVALUATION RESULTS\n`;
+            exportText += `=====================================\n\n`;
+            exportText += `Member Name: ${currentMemberName}\n`;
+            exportText += `Evaluation Date: ${new Date().toLocaleDateString()}\n`;
+            exportText += `Total Score: ${totalScore.toFixed(1)}%\n\n`;
+            
+            exportText += `DETAILED BREAKDOWN:\n`;
+            exportText += `-------------------\n\n`;
+            
+            evaluationCriteria.forEach(criteria => {
+                const score = scores[criteria.id];
+                exportText += `${criteria.title} (${criteria.percentage}%)\n`;
+                exportText += `Score: ${score.weighted.toFixed(1)}% (${score.yesCount}/${score.totalQuestions} YES)\n`;
+                exportText += `Questions:\n`;
+                
+                criteria.questions.forEach((question, index) => {
+                    const answer = evaluationAnswers[criteria.id][index];
+                    exportText += `  ${index + 1}. ${question} - ${answer ? answer.toUpperCase() : 'NOT ANSWERED'}\n`;
+                });
+                exportText += `\n`;
+            });
+            
+            exportText += `CONCLUSION:\n`;
+            exportText += `-----------\n`;
+            exportText += generateConclusion(totalScore);
+            
+            // Create and download file
+            const blob = new Blob([exportText], { type: 'text/plain' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `evaluation_${currentMemberName.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+    </script>
+</body>
+</html>
